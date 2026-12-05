@@ -49,3 +49,6 @@ next-env.d.ts
 
 # local embedded database and files (development only)
 /.data
+
+.vercel
+.env*
