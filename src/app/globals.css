@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+/*
+ * BMTech Chromatic Flow — design tokens.
+ * Brand shell is dark; each division swaps accent tokens via [data-division].
+ * Values are the Phase 1 proposal; contrast pairs are checked in tests/unit/contrast.test.ts.
+ */
+:root {
+  --bm-obsidian: #07080c;
+  --bm-graphite: #1a1c22;
+  --bm-graphite-2: #24272f;
+  --bm-midnight: #0b1230;
+  --bm-violet: #7c5cff;
+  --bm-cobalt: #2f5bff;
+  --bm-cyan: #3fe0f0;
+  --bm-silver: #c9cdd4;
+  --bm-champagne: #d8c49a;
+  --bm-white: #f2f3f6;
+
+  /* Semantic roles (overridden per division). */
+  --surface: var(--bm-obsidian);
+  --surface-raised: var(--bm-graphite);
+  --surface-sunken: #050609;
+  --ink: var(--bm-white);
+  --ink-muted: #a9aeb8;
+  --rule: #2c2f38;
+  /* Brand violet nudged darker for AA white-on-accent buttons (4.7:1). */
+  --accent: #7354ff;
+  --accent-2: var(--bm-cyan);
+  --accent-ink: #ffffff;
+  --focus: var(--bm-cyan);
+
+  /* Chromatic edge: the two channels used for the RGB-split rim. */
+  --chroma-a: var(--bm-violet);
+  --chroma-b: var(--bm-cyan);
+
+  --radius-s: 6px;
+  --radius-m: 14px;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Division environments (DOCX section 4). Light themes: healthcare, knowledge. */
+[data-division="healthcare"] {
+  --surface: #f6f8fc;
+  --surface-raised: #ffffff;
+  --surface-sunken: #eaeff8;
+  --ink: #0b1230;
+  --ink-muted: #4a5470;
+  --rule: #d6ddeb;
+  --accent: #2547e8;
+  --accent-2: #0e9fb3;
+  --focus: #2547e8;
+  --chroma-a: #2f5bff;
+  --chroma-b: #3fe0f0;
+}
+[data-division="mobility"] {
+  --surface: #121318;
+  --surface-raised: #1d1f26;
+  --accent: #8b6dff;
+  --accent-2: var(--bm-silver);
+  --accent-ink: #0e0a24;
+  --chroma-a: #8b6dff;
+  --chroma-b: #c9cdd4;
+}
+[data-division="technology-ai"] {
+  --surface: var(--bm-obsidian);
+  --accent: #7354ff;
+  --accent-2: var(--bm-cyan);
+}
+[data-division="electrical"] {
+  --surface: var(--bm-midnight);
+  --surface-raised: #131c45;
+  --rule: #26305c;
+  --accent: #f2a93b;
+  --accent-2: var(--bm-silver);
+  --accent-ink: #1a1204;
+  --focus: #f2a93b;
+  --chroma-a: #f2a93b;
+  --chroma-b: #c9cdd4;
+}
+[data-division="forex-academy"] {
+  --surface: #08142a;
+  --surface-raised: #0f1f3d;
+  --rule: #1f3157;
+  --accent: #1fbf7a;
+  --accent-2: var(--bm-champagne);
+  --accent-ink: #03140c;
+  --focus: #1fbf7a;
+  --chroma-a: #1fbf7a;
+  --chroma-b: #d8c49a;
+}
+[data-division="knowledge"] {
+  --surface: #f4efe6;
+  --surface-raised: #fbf8f2;
+  --surface-sunken: #ebe4d6;
+  --ink: #1f2024;
+  --ink-muted: #55575e;
+  --rule: #d9d1c2;
+  --accent: #1f2024;
+  --accent-2: #6b6f78;
+  --focus: #2f5bff;
+  --chroma-a: #2f5bff;
+  --chroma-b: #9aa0aa;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-ink: var(--accent-ink);
+  --color-obsidian: var(--bm-obsidian);
+  --color-graphite: var(--bm-graphite);
+  --color-midnight: var(--bm-midnight);
+  --color-violet: var(--bm-violet);
+  --color-cobalt: var(--bm-cobalt);
+  --color-cyan: var(--bm-cyan);
+  --color-silver: var(--bm-silver);
+  --color-champagne: var(--bm-champagne);
+
+  --font-display: "Unbounded Variable", "Unbounded", system-ui, sans-serif;
+  --font-sans: "Manrope Variable", "Manrope", system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", "Newsreader", Georgia, serif;
+
+  /* Type scale: 16px base on mobile, 18px on desktop, ratio ~1.25. */
+  --text-step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
+  --text-step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-step-1: clamp(1.25rem, 1.18rem + 0.35vw, 1.4rem);
+  --text-step-2: clamp(1.56rem, 1.42rem + 0.7vw, 1.95rem);
+  --text-step-3: clamp(1.95rem, 1.68rem + 1.3vw, 2.75rem);
+  --text-step-4: clamp(2.44rem, 1.9rem + 2.6vw, 4rem);
+  --text-step-5: clamp(2.3rem, 1rem + 3.6vw, 4.4rem);
+}
+
+html {
+  background: var(--surface);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-step-0);
+  line-height: 1.6;
+  background: var(--surface);
+  color: var(--ink);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--ink);
+}
+
+/*
+ * Load-reveal guard: elements marked [data-reveal] are hidden only when the
+ * early inline script has confirmed motion is allowed (html.motion-ok).
+ * Without JS, or with reduced motion, content is always visible.
+ */
+html.motion-ok [data-reveal] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--radius-s);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+@keyframes menu-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Chart roles (validated with the dataviz palette script: dark on #07080c, light on #ffffff). */
+.viz-root {
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --viz-grid: color-mix(in srgb, var(--ink) 12%, transparent);
+  --viz-axis: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+[data-division="healthcare"] .viz-root, [data-division="knowledge"] .viz-root {
+  --series-1: #257de0;
+  --series-2: #f47230;
+}
