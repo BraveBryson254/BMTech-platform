@@ -152,6 +152,3 @@ export const QUALIFICATIONS: readonly QualificationGroup[] = [
     note: "Forex trading methodologies are areas of specialised study and practical market experience, not academic qualifications or professional regulatory licences.",
   },
 ];
-
-/** Videos supplied by the founder. Titles are not stated, so none are shown. */
-export const VIDEOS = [{ youtubeId: "a-lZumNQ61A", format: "short" as const }] as const;

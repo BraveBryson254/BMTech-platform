@@ -21,6 +21,7 @@ const NAV: { href: string; label: string; perm?: Permission }[] = [
   { href: "/admin/catalogue", label: "Categories", perm: "catalogue.manage" },
   { href: "/admin/brands", label: "Brands", perm: "catalogue.manage" },
   { href: "/admin/content", label: "Banners & featured", perm: "content.manage" },
+  { href: "/admin/videos", label: "Videos", perm: "content.manage" },
   { href: "/admin/settings", label: "Settings", perm: "settings.manage" },
   { href: "/admin/team", label: "Admin team", perm: "admins.manage" },
   { href: "/admin/audit", label: "Audit log", perm: "audit.view" },

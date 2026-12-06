@@ -2,6 +2,16 @@
 
 Newest first. Each entry lists what changed and how it was verified.
 
+## 2026-12-06 — Video library (YouTube and TikTok)
+
+- Admin → Videos: paste a YouTube (video or Short) or TikTok address, add a title, short description and topic (device guides, first aid, rehabilitation, care at home, about BMTech), optionally link a category, publish or hide, reorder, remove. Only the platform and video id are stored (migration 0019, `videos`; public can read published rows only).
+- Knowledge Hub (/knowledge) shows the library with topic filters and a note that videos are for learning, with Kenya's emergency numbers 999 and 112. "Videos & guides" added to the header.
+- Category pages show videos linked to that category, to categories inside it, or to the ones above it.
+- Players load nothing from YouTube or TikTok until the visitor presses play; YouTube plays from youtube-nocookie.com, TikTok from its official embed player (CSP frame-src now allows https://www.tiktok.com).
+- TikTok share links (vm.tiktok.com) are refused with an explanation, since they hide the video number.
+- Storage errors now include Supabase's reason; `sb_secret_` keys are sent in the apikey header only. The photo upload script ignores a byte-order mark in photos.json (Windows PowerShell adds one).
+- Tests: `tests/unit/video.test.ts`, `tests/integration/videos.test.ts`; full suite 154/154; production build passes; pages checked at desktop and phone widths.
+
 ## 2026-12-06 — Category photos, better category pages, bulk product actions
 
 - Category photos now appear on category pages as a banner, and subcategories without their own photo use their department's. Admin can add a photo credit per category (migration 0018, `categories.image_credit`); the credit shows under the photo and on home tiles.

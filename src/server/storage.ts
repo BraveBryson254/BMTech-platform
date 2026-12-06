@@ -48,7 +48,10 @@ const local: Backend = {
 
 function supabase(url: string, serviceKey: string, bucket = process.env.SUPABASE_STORAGE_BUCKET ?? "bmtech"): Backend {
   const base = `${url.replace(/\/$/, "")}/storage/v1/object`;
-  const auth: Record<string, string> = serviceKey.startsWith("sb_") ? { apikey: serviceKey } : { Authorization: `Bearer ${serviceKey}`, apikey: serviceKey };
+  // New-style keys (sb_secret_…) go in apikey only; the gateway swaps them for a JWT. Legacy JWT keys need both.
+  const auth: Record<string, string> = serviceKey.startsWith("sb_")
+    ? { apikey: serviceKey }
+    : { Authorization: `Bearer ${serviceKey}`, apikey: serviceKey };
   return {
     async put(key, body, contentType) {
       const res = await fetch(`${base}/${bucket}/${key}`, {
@@ -56,7 +59,7 @@ function supabase(url: string, serviceKey: string, bucket = process.env.SUPABASE
         headers: { ...auth, "Content-Type": contentType, "x-upsert": "true" },
         body: new Uint8Array(body),
       });
-      if (!res.ok) throw new Error(`Storage upload failed (${res.status}).`);
+      if (!res.ok) throw new Error(`Storage upload failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
     },
     async get(key) {
       const res = await fetch(`${base}/authenticated/${bucket}/${key}`, { headers: auth });
@@ -122,7 +125,7 @@ export async function storeImage(
   if (!type || type === "application/pdf") throw new UserError("Images must be JPEG, PNG or WebP.");
   const meta = await sharp(buf).metadata().catch(() => null);
   if (!meta?.width || !meta.height) throw new UserError("That image couldn't be read.");
-  if (meta.width < 400 || meta.height < 400) throw new UserError("Images must be at least 400 ?? 400 pixels.");
+  if (meta.width < 400 || meta.height < 400) throw new UserError("Images must be at least 400 × 400 pixels.");
   const shape = SHAPES[opts.shape ?? "square"];
   const id = randomUUID();
   const store = backend();

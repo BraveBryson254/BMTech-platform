@@ -29,7 +29,7 @@ for (const key of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"])
   }
 }
 
-const list = JSON.parse(readFileSync(join(dir, "photos.json"), "utf8")) as { slug: string; file: string; credit?: string }[];
+const list = JSON.parse(readFileSync(join(dir, "photos.json"), "utf8").replace(/^\uFEFF/, "")) as { slug: string; file: string; credit?: string }[];
 let ok = 0;
 await asService(async (sql) => {
   const admin = await one<{ id: string }>(

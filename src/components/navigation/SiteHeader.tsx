@@ -25,6 +25,7 @@ const PRIMARY = [
   { href: "/services", label: "Services" },
   { href: "/providers", label: "Find a provider" },
   { href: "/quotes/new", label: "Request a quote" },
+  { href: "/knowledge", label: "Videos & guides" },
 ];
 
 function SearchBox({ id }: { id: string }) {

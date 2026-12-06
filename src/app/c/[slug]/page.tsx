@@ -8,6 +8,9 @@ import { CategoryArt } from "@/components/market/CategoryArt";
 import { CategoryCard } from "@/components/market/CategoryCard";
 import { imageUrl } from "@/lib/format";
 import { categoryBySlug } from "@/server/catalogue/queries";
+import { VideoCard, VideoGrid } from "@/components/media/VideoCard";
+import { videoProps } from "@/components/media/videoProps";
+import { videosForCategory } from "@/server/media/videos";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<RawParams> };
 
@@ -95,7 +98,22 @@ async function CategoryView({ params, searchParams }: Props) {
       <div className="mt-10">
         <Browse raw={await searchParams} base={`/c/${slug}`} category={slug} attributes={attributes} empty={empty} />
       </div>
+      <Suspense fallback={null}><CategoryVideos categoryId={category.id} name={category.name} /></Suspense>
     </>
+  );
+}
+
+async function CategoryVideos({ categoryId, name }: { categoryId: string; name: string }) {
+  const videos = await videosForCategory(categoryId);
+  if (videos.length === 0) return null;
+  return (
+    <section aria-labelledby="videos-title" className="mt-14 grid gap-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="videos-title" className="text-[1.05rem] font-semibold">Videos about {name.toLowerCase()}</h2>
+        <Link href="/knowledge#videos" className="text-[0.9rem] font-semibold underline underline-offset-4 hover:text-accent">All videos and guides</Link>
+      </div>
+      <VideoGrid>{videos.map((v) => { const { key, ...p } = videoProps(v); return <VideoCard key={key} {...p} />; })}</VideoGrid>
+    </section>
   );
 }
 

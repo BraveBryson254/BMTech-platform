@@ -7,6 +7,7 @@ import { adminUnpublish, bulkApprove, bulkMessage, moderateProduct, type Product
 import { addFeatured, removeFeatured, saveBanner, setBannerActive, type FeatureKind } from "@/server/admin/content";
 import { decideCommission, proposeCommission, savePlan, updateSettings } from "@/server/admin/settings";
 import { grantRole, revokeRole } from "@/server/admin/team";
+import { deleteVideo, saveVideo, setVideoPublished } from "@/server/media/videos";
 
 export async function vendorDecisionAction(_: ActionResult, data: FormData): Promise<ActionResult> {
   try {
@@ -101,3 +102,11 @@ export async function bulkApproveAction(_: ActionResult, data: FormData): Promis
     return toActionError(err);
   }
 }
+
+const VIDEO_PATHS = ["/admin/videos", "/knowledge"];
+export const videoAction = async (_: ActionResult, data: FormData) =>
+  done(() => saveVideo(s(data, "videoId") || null, data), VIDEO_PATHS, s(data, "videoId") ? "Video saved." : "Video added.");
+export const videoPublishAction = async (_: ActionResult, data: FormData) =>
+  done(() => setVideoPublished(s(data, "videoId"), s(data, "publish") === "1"), VIDEO_PATHS, s(data, "publish") === "1" ? "Published." : "Hidden from the site.");
+export const videoDeleteAction = async (_: ActionResult, data: FormData) =>
+  done(() => deleteVideo(s(data, "videoId")), VIDEO_PATHS, "Video removed.");
