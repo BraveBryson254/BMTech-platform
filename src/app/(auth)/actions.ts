@@ -4,16 +4,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authenticate, createAccount, registerSchema } from "@/server/auth/accounts";
 import { requestPasswordReset, resetPassword, resetSchema, verifyEmail } from "@/server/auth/tokens";
+import { safeNext } from "@/server/auth/next";
 import { endSession, requestMeta, startSession } from "@/server/auth/session";
 import { toActionError, UserError, type ActionResult } from "@/server/errors";
 import { rateLimit } from "@/server/rate-limit";
 import { email, parseForm } from "@/server/validation";
 
-/** Only same-site relative paths, so `next` can't bounce people to another site. */
-function safeNext(value: FormDataEntryValue | null): string {
-  const v = typeof value === "string" ? value : "";
-  return v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") ? v : "/account";
-}
 
 const loginSchema = z.object({ email, password: z.string().min(1, "Enter your password.").max(200) });
 

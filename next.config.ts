@@ -5,6 +5,8 @@ const staticPreview = process.env.STATIC_PREVIEW === "1";
 
 const nextConfig: NextConfig = {
   // Native/wasm database and image packages load at runtime, not bundled.
+  // Uploads (photos, documents, CSV) go through server actions; Vercel allows 4.5 MB per request.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   serverExternalPackages: ["@electric-sql/pglite", "postgres", "sharp"],
   // Copyright year is fixed at build time; deploys refresh it.
   env: { NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()) },

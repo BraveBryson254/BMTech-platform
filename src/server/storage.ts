@@ -91,8 +91,9 @@ export function sniffType(buf: Buffer): "image/jpeg" | "image/png" | "image/webp
 }
 
 export const IMAGE_WIDTHS = [320, 640, 1200] as const;
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-const MAX_DOC_BYTES = 10 * 1024 * 1024;
+// Vercel caps a request body at 4.5 MB, so one upload request carries at most 4 MB of files.
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_DOC_BYTES = 4 * 1024 * 1024;
 
 async function readUpload(file: File, maxBytes: number): Promise<Buffer> {
   if (!(file instanceof File) || file.size === 0) throw new UserError("Choose a file to upload.");

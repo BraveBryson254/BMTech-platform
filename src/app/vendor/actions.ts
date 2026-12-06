@@ -9,6 +9,7 @@ import { submitVendorApplication, updateStore } from "@/server/vendors/onboardin
 import {
   addProductImage, archiveProduct, saveProduct, saveVariant, setPublished, setStock, submitForApproval, updateProductImage,
 } from "@/server/vendors/products";
+import { importProducts } from "@/server/vendors/import";
 
 async function vendorId() {
   const viewer = await viewerOrThrow();
@@ -116,3 +117,20 @@ export async function productStateAction(_: ActionResult, data: FormData): Promi
 }
 
 
+
+export async function importAction(_: ActionResult, data: FormData): Promise<ActionResult> {
+  try {
+    const { viewer, vendorId: vid } = await vendorId();
+    const file = data.get("file");
+    if (!(file instanceof File) || file.size === 0) throw new UserError("Choose a CSV file.");
+    if (file.size > 2 * 1024 * 1024) throw new UserError("That file is over 2 MB. Split it into smaller files.");
+    const { created, failed } = await importProducts(viewer, vid, await file.text());
+    revalidatePath("/vendor/products");
+    const head = `${created.length} draft${created.length === 1 ? "" : "s"} created.`;
+    if (!failed.length) return { ok: true, message: `${head} Open each one under Products to add photos and submit it.` };
+    const rows = failed.slice(0, 20).map((f) => `Row ${f.row} (${f.name}): ${f.error}`).join(" | ");
+    return { ok: false, error: `${head} ${failed.length} row${failed.length === 1 ? "" : "s"} need fixing: ${rows}${failed.length > 20 ? " | …" : ""}` };
+  } catch (err) {
+    return toActionError(err);
+  }
+}

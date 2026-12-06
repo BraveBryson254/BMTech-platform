@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Container } from "@/components/design-system";
 import { CategoryArt } from "@/components/market/CategoryArt";
+import { HeroGeometry } from "@/components/market/HeroGeometry";
 import { EmptyState } from "@/components/market/EmptyState";
 import { ProductGrid } from "@/components/market/ProductCard";
 import { SectionHeading } from "@/components/market/SectionHeading";
@@ -35,7 +36,7 @@ async function CategoryTiles() {
         {roots.map((c) => (
           <li key={c.id}>
             <Link href={`/c/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-m)] border border-rule bg-surface-raised focus-visible:outline-offset-4">
-              <span className="relative grid aspect-[4/3] place-items-center bg-[#f4f5f8] text-[#3a2fa8]">
+              <span className="geo-tile relative grid aspect-[4/3] place-items-center">
                 {c.image_file_id ? (
                   <img src={imageUrl(c.image_file_id, 640)!} alt="" className="size-full object-cover" />
                 ) : (
@@ -128,7 +129,7 @@ export default function HomePage() {
   return (
     <>
       <section aria-labelledby="home-title" className="relative isolate overflow-hidden border-b border-rule">
-        <div aria-hidden="true" className="pointer-events-none absolute -top-48 right-[-10%] -z-10 h-[560px] w-[760px] rounded-full opacity-40 blur-[100px] [background:radial-gradient(closest-side,color-mix(in_srgb,var(--bm-violet)_60%,transparent),transparent)]" />
+        <HeroGeometry />
         <Container className="grid gap-8 pb-12 pt-10 lg:pb-16 lg:pt-14">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-12">
             <h1 id="home-title" className="font-display text-[length:var(--text-step-4)] font-semibold leading-[1.02] tracking-[-0.03em]">

@@ -66,7 +66,7 @@ async function RequestForm({ searchParams }: Props) {
             <Input label="Weight (kg)" name="weightKg" inputMode="decimal" optional />
           </div>
           <TextArea label="Measurements and clinical notes" name="measurements" rows={3} optional />
-          <Input label={`Prescription, scan or photos (up to ${MAX_DOCUMENTS})`} name="documents" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" optional hint="PDF or image, up to 10 MB each. Stored encrypted and deleted automatically after 180 days." />
+          <Input label={`Prescription, scan or photos (up to ${MAX_DOCUMENTS})`} name="documents" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" optional hint="PDF or image, up to 4 MB in total. Stored encrypted and deleted automatically after 180 days." />
           <Checkbox name="healthConsent" label="I agree to share these measurements and documents with the vendors I chose, only to prepare a quotation." />
         </div>
       </details>

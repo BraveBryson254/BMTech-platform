@@ -95,7 +95,7 @@ async function Editor({ params, searchParams }: Props) {
             )}
             <ActionForm action={imageAction} submit="Upload photo" encType="multipart/form-data">
               <input type="hidden" name="productId" value={p.id} />
-              <Input label="Photo" name="image" type="file" accept="image/jpeg,image/png,image/webp" hint="At least 400 × 400 px, up to 8 MB. It's placed on a white square." />
+              <Input label="Photo" name="image" type="file" accept="image/jpeg,image/png,image/webp" hint="At least 400 × 400 px, up to 4 MB. It's placed on a white square." />
               <Input label="Describe the photo" name="alt" optional hint="For people using screen readers." />
             </ActionForm>
           </Card>

@@ -6,12 +6,14 @@ Target: **Vercel** (app) + **Supabase** (Postgres and Storage). No production de
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `DATABASE_URL` | yes (production) | Supabase Postgres connection string (use the pooler URL on Vercel) |
+| `DATABASE_URL` | yes (production) | Supabase Postgres connection string (on Vercel: the transaction pooler, port 6543; the session pooler runs out of clients) |
 | `DATABASE_POOL_MAX` | no | postgres.js pool size per instance, default 5 |
 | `FILE_ENCRYPTION_KEY` | yes | 32 random bytes, base64. Encrypts private documents and payout numbers. **Back it up; losing it makes those files unreadable.** |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | yes (production) | Storage backend; server only |
 | `SUPABASE_STORAGE_BUCKET` | no | Default `bmtech`; must be a private bucket |
 | `NEXT_PUBLIC_SITE_URL` | yes | e.g. `https://bmtech.co.ke`; used for payment return links and email links |
+| `GOOGLE_CLIENT_ID` | no | Google sign-in. With `GOOGLE_CLIENT_SECRET`, shows "Continue with Google". Register `<NEXT_PUBLIC_SITE_URL>/auth/google/callback` as the redirect URI |
+| `GOOGLE_CLIENT_SECRET` | no | Server-only; never in client code |
 | `PAYSTACK_SECRET_KEY` | for payments | `sk_test_…` in staging. Live keys are refused unless the next variable is set |
 | `PAYMENTS_LIVE_APPROVED` | no | Set to `1` only after the founder approves going live |
 | `PAYSTACK_API_BASE` | no | Override for testing |

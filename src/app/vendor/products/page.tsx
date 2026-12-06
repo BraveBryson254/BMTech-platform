@@ -38,7 +38,7 @@ async function List() {
 export default function VendorProducts() {
   return (
     <>
-      <PageTitle actions={<Link href="/vendor/products/new" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-accent-ink">Add product</Link>}>Products</PageTitle>
+      <PageTitle actions={<span className="flex flex-wrap gap-2"><Link href="/vendor/products/import" className="inline-flex min-h-11 items-center rounded-full border border-rule px-5 font-semibold hover:border-accent">Import from spreadsheet</Link><Link href="/vendor/products/new" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-accent-ink">Add product</Link></span>}>Products</PageTitle>
       <Suspense fallback={<p className="text-ink-muted">Loading…</p>}><List /></Suspense>
     </>
   );

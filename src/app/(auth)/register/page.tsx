@@ -5,14 +5,18 @@ import { ActionForm, Checkbox, Input } from "@/components/forms/ActionForm";
 import { PASSWORD_MIN } from "@/server/auth/password";
 import { registerAction } from "../actions";
 import { AuthShell } from "../AuthShell";
+import { AuthNotice, GoogleButton } from "../GoogleButton";
 
 export const metadata: Metadata = { title: "Create an account", robots: { index: false } };
 
-type Props = { searchParams: Promise<{ next?: string }> };
+type Props = { searchParams: Promise<{ next?: string; error?: string }> };
 
 async function RegisterForm({ searchParams }: Props) {
-  const { next } = await searchParams;
+  const { next, error } = await searchParams;
   return (
+    <>
+    <AuthNotice message={error} />
+    <GoogleButton next={next} />
     <ActionForm action={registerAction} submit="Create account" secondary={<Link href="/login" className="text-[0.95rem] font-semibold text-ink-muted hover:text-ink">I already have an account</Link>}>
       <input type="hidden" name="next" value={next ?? ""} />
       <Input label="Full name" name="fullName" autoComplete="name" required />
@@ -21,6 +25,7 @@ async function RegisterForm({ searchParams }: Props) {
       <Input label="Password" name="password" type="password" autoComplete="new-password" minLength={PASSWORD_MIN} required hint={`At least ${PASSWORD_MIN} characters.`} />
       <Checkbox name="terms" label="I agree to BMTech's terms of use and privacy policy." />
     </ActionForm>
+    </>
   );
 }
 

@@ -2,6 +2,21 @@
 
 Newest first. Each entry lists what changed and how it was verified.
 
+## 2026-12-06 — Google sign-in, chromatic geometry, product import
+
+- Google sign-in (OpenID Connect, authorization code + PKCE, state and nonce). Hidden until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Links a Google account to an existing user only by a Google-verified email; new accounts are verified customers with no password until one is set by reset. Migration 0017 (`user_identities`, server-only: no grants to request roles). Tests: `tests/integration/google.test.ts`.
+- Home: outlined geometry with gradients drifting through the brand hues, and a turning colour wash on category tiles. CSS only; static under reduced motion; tile ink stays at least 5.5:1 on every wash colour.
+- Vendor bulk import (`/vendor/products/import`): a CSV of products with KES prices becomes drafts through the same validation as the form; bad rows are reported, the rest still load. Template at `/vendor/products/import/template`. Tests: `tests/integration/import.test.ts`.
+- Uploads: server actions now accept 4 MB (Next.js default was 1 MB, which refused most phone photos). Image and document caps lowered from 8/10 MB to 4 MB to match Vercel's 4.5 MB request limit; form hints updated.
+- Verified: 138/138 unit and integration tests; 15/15 desktop browser tests on real Postgres 16, no server errors; tsc and eslint clean.
+
+## 2026-12-06 — First live deploy fixes
+
+- Migration 0016: quote_groups vendor policy moved into a security definer function. Real Postgres rejected the quote_groups ↔ quote_requests policy cycle as infinite recursion (the embedded test database did not), which broke /account for every signed-in user. Verified on Postgres 16: every RLS table now reads cleanly as bm_user; customer, vendor and stranger visibility unchanged.
+- Postgres driver: json/jsonb parameters were encoded twice on real Postgres (every value stored as a JSON string, e.g. settings `false` -> `"false"`). The driver now passes pre-serialised text through. Audit rows written before the fix keep their original form (append-only).
+- Verified end to end on real Postgres 16 with a non-superuser owner, as on Supabase: 15/15 desktop browser tests pass, no server errors, every RLS table readable as bm_user.
+- Vercel must use the Supabase transaction pooler (port 6543). The session pooler caps clients at the pool size (15), which serverless instances exhaust.
+
 ## Master implementation pass (pre-launch audit F1–F15)
 Built against `docs/PRE_LAUNCH_TECHNICAL_AUDIT.md`. Approved decisions applied as given; anything needing BMTech, Paystack
 or legal sign-off ships switched off (see "Waiting on BMTech" in KNOWN_LIMITATIONS).

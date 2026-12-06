@@ -75,7 +75,7 @@ async function Application() {
         </div>
         <fieldset className="grid gap-4 rounded-[var(--radius-m)] border border-rule p-4">
           <legend className="px-1 font-semibold">Documents</legend>
-          <p className="text-[0.9rem] text-ink-muted">PDF or photo, up to 10 MB each. Stored encrypted and seen only by BMTech reviewers.{e && " Upload again only what BMTech asked you to change."}</p>
+          <p className="text-[0.9rem] text-ink-muted">PDF or photo, up to 4 MB in total. Stored encrypted and seen only by BMTech reviewers.{e && " Upload again only what BMTech asked you to change."}</p>
           {[...required, "tax", "other"].filter((k, i, a) => a.indexOf(k) === i).map((kind) => (
             <div key={kind} className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               <Input label={DOCUMENT_LABELS[kind]} name={`doc_${kind}`} type="file" accept="application/pdf,image/jpeg,image/png,image/webp"

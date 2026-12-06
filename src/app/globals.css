@@ -220,3 +220,84 @@ html.motion-ok [data-reveal] {
   --series-1: #257de0;
   --series-2: #f47230;
 }
+
+/*
+ * Chromatic geometry: gradients that drift slowly through the brand hues.
+ * Decorative only; everything is static under prefers-reduced-motion.
+ */
+@property --geo-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.geo-stop-a {
+  stop-color: var(--bm-violet);
+  animation: geo-hue-a 18s ease-in-out infinite alternate;
+}
+.geo-stop-b {
+  stop-color: var(--bm-cobalt);
+  animation: geo-hue-b 18s ease-in-out infinite alternate;
+}
+.geo-stop-c {
+  stop-color: var(--bm-cyan);
+  animation: geo-hue-c 18s ease-in-out infinite alternate;
+}
+@keyframes geo-hue-a {
+  50% { stop-color: var(--bm-cobalt); }
+  100% { stop-color: var(--bm-cyan); }
+}
+@keyframes geo-hue-b {
+  50% { stop-color: var(--bm-cyan); }
+  100% { stop-color: var(--bm-champagne); }
+}
+@keyframes geo-hue-c {
+  50% { stop-color: var(--bm-champagne); }
+  100% { stop-color: var(--bm-violet); }
+}
+.geo-spin-slow,
+.geo-spin-rev {
+  transform-box: view-box;
+  transform-origin: 330px 290px;
+  animation: geo-spin 120s linear infinite;
+}
+.geo-spin-rev {
+  animation-duration: 90s;
+  animation-direction: reverse;
+}
+@keyframes geo-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Category tiles: a conic wash that turns behind the line art; the art's ink shifts with it. */
+.geo-tile {
+  background:
+    conic-gradient(from var(--geo-turn) at 70% 30%,
+      color-mix(in srgb, var(--bm-violet) 16%, #f4f5f8),
+      color-mix(in srgb, var(--bm-cyan) 18%, #f4f5f8),
+      color-mix(in srgb, var(--bm-champagne) 22%, #f4f5f8),
+      color-mix(in srgb, var(--bm-cobalt) 14%, #f4f5f8),
+      color-mix(in srgb, var(--bm-violet) 16%, #f4f5f8));
+  color: #3a2fa8;
+  animation: geo-turn 24s linear infinite, geo-ink 24s ease-in-out infinite alternate;
+}
+li:nth-child(2n) > a > .geo-tile { animation-delay: -6s, -6s; }
+li:nth-child(3n) > a > .geo-tile { animation-delay: -12s, -12s; }
+@keyframes geo-turn {
+  to { --geo-turn: 360deg; }
+}
+/* Every ink stop stays at least 4.5:1 on the lightest wash, so the art never fades out. */
+@keyframes geo-ink {
+  50% { color: #1f3fc4; }
+  100% { color: #0b5d75; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geo-stop-a,
+  .geo-stop-b,
+  .geo-stop-c,
+  .geo-spin-slow,
+  .geo-spin-rev,
+  .geo-tile {
+    animation: none !important;
+  }
+}
