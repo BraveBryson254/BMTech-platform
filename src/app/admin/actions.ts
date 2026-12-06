@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { toActionError, type ActionResult } from "@/server/errors";
 import { decideVendor, type VendorDecision } from "@/server/vendors/onboarding";
-import { adminUnpublish, moderateProduct, type ProductDecision } from "@/server/vendors/products";
+import { adminUnpublish, bulkApprove, bulkMessage, moderateProduct, type ProductDecision } from "@/server/vendors/products";
 import { addFeatured, removeFeatured, saveBanner, setBannerActive, type FeatureKind } from "@/server/admin/content";
 import { decideCommission, proposeCommission, savePlan, updateSettings } from "@/server/admin/settings";
 import { grantRole, revokeRole } from "@/server/admin/team";
@@ -87,6 +87,16 @@ export async function moderateReviewAction(_: ActionResult, data: FormData): Pro
     await moderateReview(String(data.get("reviewId")), op, String(data.get("note") ?? "") || null);
     revalidatePath("/admin/reviews");
     return { ok: true, message: "Review updated." };
+  } catch (err) {
+    return toActionError(err);
+  }
+}
+
+export async function bulkApproveAction(_: ActionResult, data: FormData): Promise<ActionResult> {
+  try {
+    const result = await bulkApprove(data.getAll("ids").map(String));
+    revalidatePath("/admin/products");
+    return bulkMessage(result, "approved");
   } catch (err) {
     return toActionError(err);
   }

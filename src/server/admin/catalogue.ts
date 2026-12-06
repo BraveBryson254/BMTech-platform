@@ -15,6 +15,7 @@ const categorySchema = z.object({
   name: text(2, 80, "Name"),
   slug: z.string().trim().max(70).optional(),
   description: optionalText(400),
+  imageCredit: optionalText(300),
   sort: intIn(0, 999, "Sort order").default(0),
   isActive: checkbox,
   isHealthcare: checkbox,
@@ -33,16 +34,16 @@ export async function saveCategory(data: FormData): Promise<string> {
         const cycle = await one(sql, `with recursive d as (select id from categories where id = $1 union all select c.id from categories c join d on c.parent_id = d.id) select 1 from d where id = $2`, [input.id, input.parentId]);
         if (cycle) throw new UserError("A category can't sit inside itself.", { parentId: "Choose another parent." });
       }
-      const imageId = image instanceof File && image.size > 0 ? await storeImage(sql, image, { ownerId: admin.id, purpose: "category", shape: "cover" }) : undefined;
+      const imageId = image instanceof File && image.size > 0 ? await storeImage(sql, image, { ownerId: admin.id, purpose: "category", shape: "landscape" }) : undefined;
       const before = input.id ? await one(sql, "select * from categories where id = $1", [input.id]) : null;
       const row = await one<{ id: string }>(
         sql,
         input.id
           ? `update categories set parent_id = $2, name = $3, slug = $4, description = $5, sort = $6, is_active = $7, is_healthcare = $8,
-               image_file_id = coalesce($9, image_file_id) where id = $1 returning id`
-          : `insert into categories (id, parent_id, name, slug, description, sort, is_active, is_healthcare, image_file_id)
-             values (coalesce($1, gen_random_uuid()), $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
-        [input.id ?? null, input.parentId ?? null, input.name, slug, input.description, input.sort, input.isActive, input.isHealthcare, imageId ?? null],
+               image_file_id = coalesce($9, image_file_id), image_credit = $10 where id = $1 returning id`
+          : `insert into categories (id, parent_id, name, slug, description, sort, is_active, is_healthcare, image_file_id, image_credit)
+             values (coalesce($1, gen_random_uuid()), $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id`,
+        [input.id ?? null, input.parentId ?? null, input.name, slug, input.description, input.sort, input.isActive, input.isHealthcare, imageId ?? null, input.imageCredit],
       );
       if (!row) throw new UserError("That category no longer exists.");
       await audit(sql, { actorId: admin.id, action: input.id ? "category.updated" : "category.created", targetType: "category", targetId: row.id, before, after: { ...input, slug } });

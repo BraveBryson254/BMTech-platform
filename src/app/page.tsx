@@ -45,8 +45,9 @@ async function CategoryTiles() {
               </span>
               <span className="flex items-center justify-between gap-2 px-4 py-3.5">
                 <span className="text-[1rem] font-semibold leading-tight">{c.name}</span>
-                <span className="text-[0.8rem] text-ink-muted">{c.children.length} types</span>
+                <span className="whitespace-nowrap text-[0.8rem] text-ink-muted">{c.children.length} types</span>
               </span>
+              {c.image_file_id && c.image_credit && <span className="-mt-2 truncate px-4 pb-3 text-[0.7rem] text-ink-muted">{c.image_credit}</span>}
             </Link>
           </li>
         ))}

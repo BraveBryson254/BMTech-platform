@@ -7,7 +7,7 @@ import { getViewer } from "@/server/auth/session";
 import { toActionError, UserError, type ActionResult } from "@/server/errors";
 import { submitVendorApplication, updateStore } from "@/server/vendors/onboarding";
 import {
-  addProductImage, archiveProduct, saveProduct, saveVariant, setPublished, setStock, submitForApproval, updateProductImage,
+  addProductImage, archiveProduct, bulkMessage, bulkVendorProducts, saveProduct, saveVariant, setPublished, setStock, submitForApproval, updateProductImage,
 } from "@/server/vendors/products";
 import { importProducts } from "@/server/vendors/import";
 
@@ -130,6 +130,19 @@ export async function importAction(_: ActionResult, data: FormData): Promise<Act
     if (!failed.length) return { ok: true, message: `${head} Open each one under Products to add photos and submit it.` };
     const rows = failed.slice(0, 20).map((f) => `Row ${f.row} (${f.name}): ${f.error}`).join(" | ");
     return { ok: false, error: `${head} ${failed.length} row${failed.length === 1 ? "" : "s"} need fixing: ${rows}${failed.length > 20 ? " | …" : ""}` };
+  } catch (err) {
+    return toActionError(err);
+  }
+}
+
+export async function bulkProductsAction(_: ActionResult, data: FormData): Promise<ActionResult> {
+  try {
+    const { viewer } = await vendorId();
+    const op = String(data.get("op") ?? "submit");
+    if (op !== "submit" && op !== "publish" && op !== "unpublish") throw new UserError("Unknown action.");
+    const result = await bulkVendorProducts(viewer, data.getAll("ids").map(String), op);
+    revalidatePath("/vendor/products");
+    return bulkMessage(result, { submit: "submitted for approval", publish: "published", unpublish: "unpublished" }[op]);
   } catch (err) {
     return toActionError(err);
   }

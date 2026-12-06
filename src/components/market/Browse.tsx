@@ -44,12 +44,14 @@ export function readSearch(raw: RawParams, attributes: AttributeDef[]): SearchPa
 
 const box = "min-h-10 w-full rounded-[var(--radius-s)] border border-rule bg-surface-sunken px-3 text-[0.92rem]";
 
-export async function Browse({ raw, base, category, store, attributes = [] }: { raw: RawParams; base: string; category?: string; store?: string; attributes?: AttributeDef[] }) {
+/** `empty` replaces the whole browser (filters included) when nothing is listed and no filter is applied. */
+export async function Browse({ raw, base, category, store, attributes = [], empty }: { raw: RawParams; base: string; category?: string; store?: string; attributes?: AttributeDef[]; empty?: React.ReactNode }) {
   const viewer = await getViewer();
   const params = { ...readSearch(raw, attributes), category, ...(store && { store }) };
   const [result, brands] = await Promise.all([searchProducts(viewer?.id ?? null, params, attributes), brandsList(viewer?.id ?? null)]);
   const facetFor = (key: string) => result.facets.find((f) => f.key === key);
   const filtered = Object.keys(raw).some((k) => k !== "page" && k !== "sort");
+  if (empty && !filtered && result.total === 0) return <>{empty}</>;
   return (
     <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
       <form action={base} className="grid content-start gap-6 lg:sticky lg:top-32" aria-label="Filters">

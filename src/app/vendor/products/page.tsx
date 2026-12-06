@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageTitle, Status, Table } from "@/components/app/Panel";
+import { ActionForm, SubmitButton } from "@/components/forms/ActionForm";
+import { SelectAll } from "@/components/forms/SelectAll";
 import { VendorBanner } from "@/components/vendor/SubscriptionBanner";
 import { imageUrl, money } from "@/lib/format";
 import { asService } from "@/server/db";
 import { requireVendorPage } from "@/server/vendors/guard";
+import { bulkProductsAction } from "../actions";
 
 export const metadata: Metadata = { title: "Products · Vendor", robots: { index: false } };
 
@@ -20,8 +23,12 @@ async function List() {
   return (
     <>
       <VendorBanner v={vendor} />
-      <Table head={["Product", "Price from", "Stock", "Approval", "Shop"]} empty="No products yet. Add your first one."
+      <ActionForm action={bulkProductsAction} submit="Submit ticked for approval"
+        secondary={<><SubmitButton label="Publish ticked" name="op" value="publish" variant="secondary" /><SubmitButton label="Unpublish ticked" name="op" value="unpublish" variant="secondary" /></>}>
+      {rows.length > 0 && <p className="-mb-2 flex flex-wrap items-center justify-between gap-2 text-[0.88rem] text-ink-muted"><SelectAll />Drafts need a photo before they can be submitted. Only approved products can be published.</p>}
+      <Table head={["", "Product", "Price from", "Stock", "Approval", "Shop"]} empty="No products yet. Add your first one."
         rows={rows.map((p) => [
+          <input key="c" type="checkbox" name="ids" value={p.id} aria-label={`Select ${p.name}`} className="size-4 accent-[var(--accent)]" />,
           <Link key="n" href={`/vendor/products/${p.id}`} className="flex items-center gap-3 hover:underline">
             {p.image ? <img src={imageUrl(p.image, 320)!} alt="" className="size-10 rounded bg-white object-contain" /> : <span className="size-10 rounded bg-surface-sunken" />}
             <span>{p.name}<span className="block text-[0.8rem] text-ink-muted">{p.sku}</span></span>
@@ -31,6 +38,7 @@ async function List() {
           <Status key="a" value={p.approval_status} />,
           <Status key="p" value={p.publication_status} />,
         ])} />
+      </ActionForm>
     </>
   );
 }

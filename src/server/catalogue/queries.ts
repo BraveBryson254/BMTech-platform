@@ -8,6 +8,7 @@ export interface Category {
   name: string;
   description: string | null;
   image_file_id: string | null;
+  image_credit: string | null;
   is_healthcare: boolean;
   is_active: boolean;
   sort: number;
@@ -81,7 +82,15 @@ export async function categoryBySlug(viewerId: string | null, slug: string) {
     );
     const attributes = await attributesFor(sql, category.id);
     const children = await sql.query<Category>("select * from categories where parent_id = $1 and is_active order by sort", [category.id]);
-    return { category, ancestors: lineage.slice(1).reverse(), attributes, children };
+    // Related: siblings under the same parent, or the other top-level categories.
+    const related = await sql.query<Category>(
+      `select * from categories where is_active and id <> $1 and parent_id is not distinct from $2 order by sort limit 8`,
+      [category.id, category.parent_id],
+    );
+    // The category's own photo, else the nearest ancestor's (lineage runs from the category upwards).
+    const pictured = lineage.find((c) => c.image_file_id);
+    const photo = pictured ? { fileId: pictured.image_file_id!, credit: pictured.image_credit } : null;
+    return { category, ancestors: lineage.slice(1).reverse(), attributes, children, related, photo };
   });
 }
 

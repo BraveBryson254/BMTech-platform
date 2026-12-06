@@ -7,7 +7,7 @@ export function ProductCard({ p }: { p: Card }) {
   const img = imageUrl(p.image_file_id, 640);
   const quoteOnly = p.selling_mode === "quote" || p.price_minor == null;
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-[var(--radius-m)] border border-rule bg-surface-raised">
+    <article className="group relative flex w-full flex-col overflow-hidden rounded-[var(--radius-m)] border border-rule bg-surface-raised">
       <div className="relative aspect-square bg-[#f4f5f8]">
         {img ? (
           <img src={img} srcSet={`${imageUrl(p.image_file_id, 320)} 320w, ${img} 640w`} sizes="(min-width:1024px) 280px, 50vw"

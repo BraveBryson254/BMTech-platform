@@ -2,6 +2,16 @@
 
 Newest first. Each entry lists what changed and how it was verified.
 
+## 2026-12-06 — Category photos, better category pages, bulk product actions
+
+- Category photos now appear on category pages as a banner, and subcategories without their own photo use their department's. Admin can add a photo credit per category (migration 0018, `categories.image_credit`); the credit shows under the photo and on home tiles.
+- Category pages: subcategories shown as picture cards; when a category has no listings, the filters are replaced by a short explanation, a quotation button (the category is preselected on the quote form) and cards for related categories.
+- `npm run categories:photos -- --dir <folder> --email <admin email>` uploads category photos and credits from a folder with a photos.json, through the same checks as Admin. Refuses to run without the Supabase storage settings so photos never land on the local disk by mistake.
+- Category photos are now stored 4:3 (was a 16:6 strip, which cut off most of the subject on tiles and banners). Photos uploaded before this keep their old crop until re-uploaded.
+- Product cards now fill their grid column (they were shrinking to their text width).
+- Bulk actions: vendors can tick products to submit for approval, publish or unpublish; admins can approve ticked pending products. Each product goes through the same checks as one at a time, and any that can't be done are listed with the reason. Bulk approval sends one notification per vendor. Tests: `tests/integration/bulk.test.ts`.
+- Verified: 141/141 tests (one unrelated timing failure on a first run, passed on rerun); tsc and eslint clean; production build checked in a browser at desktop and phone widths with 7 Commons photos and 124 imported products.
+
 ## 2026-12-06 — Command-line product import
 
 - `npm run import:products -- --file Products.csv --email <vendor email> [--dry-run]` imports a product CSV into that user's vendor catalogue as drafts, using the same validation as `/vendor/products/import`. Needs `DATABASE_URL`. Re-running is safe: existing SKUs are reported and skipped.

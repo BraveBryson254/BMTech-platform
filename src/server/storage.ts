@@ -48,7 +48,7 @@ const local: Backend = {
 
 function supabase(url: string, serviceKey: string, bucket = process.env.SUPABASE_STORAGE_BUCKET ?? "bmtech"): Backend {
   const base = `${url.replace(/\/$/, "")}/storage/v1/object`;
-  const auth = { Authorization: `Bearer ${serviceKey}`, apikey: serviceKey };
+  const auth: Record<string, string> = serviceKey.startsWith("sb_") ? { apikey: serviceKey } : { Authorization: `Bearer ${serviceKey}`, apikey: serviceKey };
   return {
     async put(key, body, contentType) {
       const res = await fetch(`${base}/${bucket}/${key}`, {
@@ -101,11 +101,13 @@ async function readUpload(file: File, maxBytes: number): Promise<Buffer> {
   return Buffer.from(await file.arrayBuffer());
 }
 
-export type ImageShape = "square" | "cover" | "portrait";
+export type ImageShape = "square" | "cover" | "landscape" | "portrait";
 const SHAPES: Record<ImageShape, { ratio: number; fit: "contain" | "cover" }> = {
   // Product and logo images sit whole on a clean white square.
   square: { ratio: 1, fit: "contain" },
   cover: { ratio: 16 / 6, fit: "cover" },
+  // Category photos: shown as 4:3 tiles and 16:10 banners, so a 16:6 strip would lose most of the subject.
+  landscape: { ratio: 4 / 3, fit: "cover" },
   portrait: { ratio: 4 / 5, fit: "cover" },
 };
 
@@ -120,7 +122,7 @@ export async function storeImage(
   if (!type || type === "application/pdf") throw new UserError("Images must be JPEG, PNG or WebP.");
   const meta = await sharp(buf).metadata().catch(() => null);
   if (!meta?.width || !meta.height) throw new UserError("That image couldn't be read.");
-  if (meta.width < 400 || meta.height < 400) throw new UserError("Images must be at least 400 × 400 pixels.");
+  if (meta.width < 400 || meta.height < 400) throw new UserError("Images must be at least 400 ?? 400 pixels.");
   const shape = SHAPES[opts.shape ?? "square"];
   const id = randomUUID();
   const store = backend();

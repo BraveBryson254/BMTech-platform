@@ -12,7 +12,7 @@ import { vendorChoices } from "@/server/quotes/queries";
 import { requestQuoteAction } from "../actions";
 
 export const metadata: Metadata = { title: "Request a quotation", description: "Ask verified BMTech vendors to price a custom orthosis, prosthesis, mobility aid or medical equipment." };
-type Props = { searchParams: Promise<{ product?: string }> };
+type Props = { searchParams: Promise<{ product?: string; category?: string }> };
 
 async function RequestForm({ searchParams }: Props) {
   const viewer = await getViewer();
@@ -27,7 +27,7 @@ async function RequestForm({ searchParams }: Props) {
       </Card>
     );
   }
-  const productId = (await searchParams).product;
+  const { product: productId, category: categorySlug } = await searchParams;
   const product = productId && /^[0-9a-f-]{36}$/i.test(productId)
     ? await asUser(viewer.id, (sql) => one<{ id: string; name: string; store: string }>(sql, "select p.id, p.name, s.name store from products p join stores s on s.id = p.store_id where p.id = $1", [productId]))
     : null;
@@ -43,6 +43,7 @@ async function RequestForm({ searchParams }: Props) {
       ) : (
         <>
           <Select label="Category" name="categoryId" placeholder="Choose a category" required
+            defaultValue={tree.flatMap((c) => [c, ...c.children]).find((c) => c.slug === categorySlug)?.id ?? ""}
             options={tree.flatMap((c) => [{ value: c.id, label: c.name }, ...c.children.map((k) => ({ value: k.id, label: `— ${k.name}` }))])} />
           <fieldset className="grid gap-2">
             <legend className="mb-1 font-medium">Vendors to ask <span className="font-normal text-ink-muted">(up to {MAX_VENDORS})</span></legend>

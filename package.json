@@ -14,7 +14,8 @@
     "db:migrate": "node --experimental-strip-types scripts/db.ts migrate",
     "db:seed": "node --experimental-strip-types scripts/db.ts seed",
     "db:create-admin": "node --experimental-strip-types scripts/db.ts create-admin",
-    "import:products": "node --experimental-transform-types --no-warnings --import ./scripts/lib/register.mjs scripts/import-products.ts"
+    "import:products": "node --experimental-transform-types --no-warnings --import ./scripts/lib/register.mjs scripts/import-products.ts",
+    "categories:photos": "node --experimental-transform-types --no-warnings --import ./scripts/lib/register.mjs scripts/category-photos.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

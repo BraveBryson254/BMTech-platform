@@ -41,7 +41,8 @@ async function Editor({ params }: Props) {
             <Input label="Sort order" name="sort" type="number" min={0} max={999} defaultValue={cat?.sort ?? 0} />
             <div className="grid gap-2">
               {cat?.image_file_id && <img src={imageUrl(cat.image_file_id, 640)!} alt="" className="w-64 rounded-[var(--radius-s)]" />}
-              <Input label="Category image" name="image" type="file" accept="image/jpeg,image/png,image/webp" optional hint="Wide photo, at least 400 × 400. Without one, a line drawing is shown." />
+              <Input label="Category image" name="image" type="file" accept="image/jpeg,image/png,image/webp" optional hint="Wide photo, at least 400 × 400. Without one, the parent category's photo or a line drawing is shown." />
+              <Input label="Photo credit" name="imageCredit" defaultValue={cat?.image_credit ?? ""} optional hint="Required by most free licences, e.g. Photo: Jane Doe, CC BY-SA 4.0, via Wikimedia Commons." />
             </div>
             <Checkbox name="isActive" label="Active (shown in the shop)" defaultChecked={cat?.is_active ?? true} />
             <Checkbox name="isHealthcare" label="Healthcare category (shows fitting guidance)" defaultChecked={cat?.is_healthcare ?? false} />

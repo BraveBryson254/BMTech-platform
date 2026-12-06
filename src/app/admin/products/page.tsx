@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageTitle, Status, Table } from "@/components/app/Panel";
+import { ActionForm } from "@/components/forms/ActionForm";
+import { SelectAll } from "@/components/forms/SelectAll";
 import { fmtDateTime } from "@/lib/format";
 import { requireAdminPage } from "@/server/admin/guard";
 import { asService } from "@/server/db";
+import { bulkApproveAction } from "../actions";
 
 export const metadata: Metadata = { title: "Product approvals · Admin", robots: { index: false } };
 type Props = { searchParams: Promise<{ status?: string; vendor?: string }> };
@@ -24,9 +27,19 @@ async function List({ searchParams }: Props) {
       <nav aria-label="Filter" className="mb-4 flex flex-wrap gap-2 text-[0.88rem]">
         {["pending", "changes_requested", "approved", "rejected"].map((f) => <Link key={f} href={`/admin/products?status=${f}`} className={`rounded-full border px-3 py-1 ${status === f ? "border-accent" : "border-rule"}`}>{f.replace(/_/g, " ")}</Link>)}
       </nav>
-      <Table head={["Product", "Vendor", "Category", "Approval", "Shop", "Updated"]} empty="Nothing waiting."
-        rows={rows.map((p) => [<Link key="n" href={`/admin/products/${p.id}`} className="font-semibold hover:underline">{p.name}</Link>, p.vendor, p.category,
-          <Status key="a" value={p.approval_status} />, <Status key="p" value={p.publication_status} />, fmtDateTime(p.updated_at)])} />
+      {status === "pending" && rows.length > 0 ? (
+        <ActionForm action={bulkApproveAction} submit="Approve ticked">
+          <p className="-mb-2 flex flex-wrap items-center justify-between gap-2 text-[0.88rem] text-ink-muted"><SelectAll />Open a product to request changes or reject it; those need a note for the vendor.</p>
+          <Table head={["", "Product", "Vendor", "Category", "Approval", "Shop", "Updated"]} empty="Nothing waiting."
+            rows={rows.map((p) => [<input key="c" type="checkbox" name="ids" value={p.id} aria-label={`Select ${p.name}`} className="size-4 accent-[var(--accent)]" />,
+              <Link key="n" href={`/admin/products/${p.id}`} className="font-semibold hover:underline">{p.name}</Link>, p.vendor, p.category,
+              <Status key="a" value={p.approval_status} />, <Status key="p" value={p.publication_status} />, fmtDateTime(p.updated_at)])} />
+        </ActionForm>
+      ) : (
+        <Table head={["Product", "Vendor", "Category", "Approval", "Shop", "Updated"]} empty="Nothing waiting."
+          rows={rows.map((p) => [<Link key="n" href={`/admin/products/${p.id}`} className="font-semibold hover:underline">{p.name}</Link>, p.vendor, p.category,
+            <Status key="a" value={p.approval_status} />, <Status key="p" value={p.publication_status} />, fmtDateTime(p.updated_at)])} />
+      )}
     </>
   );
 }

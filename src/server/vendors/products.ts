@@ -301,7 +301,7 @@ export async function updateProductImage(viewer: Viewer, imageId: string, op: "p
 
 export type ProductDecision = "approve" | "request_changes" | "reject";
 
-export async function moderateProduct(productId: string, decision: ProductDecision, note: string | null): Promise<void> {
+export async function moderateProduct(productId: string, decision: ProductDecision, note: string | null, opts: { notifyVendor?: boolean } = {}): Promise<void> {
   const admin = await requirePermission("products.moderate");
   if (decision !== "approve" && !note?.trim()) throw new UserError("Tell the vendor what to change.", { note: "Required." });
   await asService(async (sql) => {
@@ -311,6 +311,7 @@ export async function moderateProduct(productId: string, decision: ProductDecisi
     const status = { approve: "approved", request_changes: "changes_requested", reject: "rejected" }[decision];
     await sql.query("update products set approval_status = $2, approval_note = $3 where id = $1", [productId, status, note]);
     await audit(sql, { actorId: admin.id, action: `product.${decision}`, targetType: "product", targetId: productId, before: { approval_status: p.approval_status }, after: { approval_status: status }, reason: note });
+    if (opts.notifyVendor === false) return;
     await notify(sql, await vendorMembers(sql, p.vendor_id), {
       template: `product.${decision}`,
       title: decision === "approve" ? `Approved: ${p.name}` : decision === "reject" ? `Not approved: ${p.name}` : `Changes needed: ${p.name}`,
@@ -330,4 +331,77 @@ export async function adminUnpublish(productId: string, reason: string): Promise
     await audit(sql, { actorId: admin.id, action: "product.taken_down", targetType: "product", targetId: productId, reason });
     await notify(sql, await vendorMembers(sql, p.vendor_id), { template: "product.taken_down", title: `Unpublished by BMTech: ${p.name}`, body: reason, link: `/vendor/products/${productId}` });
   });
+}
+
+// ── Bulk actions ──────────────────────────────────────────────────
+
+export const BULK_MAX = 300;
+export interface BulkResult { done: number; skipped: { name: string; reason: string }[] }
+
+const ids = (raw: string[]) => [...new Set(raw.filter((id) => /^[0-9a-f-]{36}$/i.test(id)))].slice(0, BULK_MAX);
+
+async function productNames(list: string[]) {
+  const rows = await asService((sql) => sql.query<{ id: string; name: string }>("select id, name from products where id = any($1::uuid[])", [list]));
+  return new Map(rows.map((r) => [r.id, r.name]));
+}
+
+/**
+ * Submit, publish or unpublish several of the vendor's products. Each one goes through the same checks as
+ * the single action; any that can't be done are reported with the reason and the rest still go ahead.
+ */
+export async function bulkVendorProducts(viewer: Viewer, raw: string[], op: "submit" | "publish" | "unpublish"): Promise<BulkResult> {
+  const list = ids(raw);
+  if (!list.length) throw new UserError("Tick at least one product.");
+  const names = await productNames(list);
+  const result: BulkResult = { done: 0, skipped: [] };
+  for (const id of list) {
+    try {
+      if (op === "submit") await submitForApproval(viewer, id);
+      else await setPublished(viewer, id, op === "publish");
+      result.done++;
+    } catch (err) {
+      if (!(err instanceof UserError)) throw err;
+      result.skipped.push({ name: names.get(id) ?? "Unknown product", reason: err.message });
+    }
+  }
+  return result;
+}
+
+/** Approve several pending products. Vendors get one summary notification instead of one per product. */
+export async function bulkApprove(raw: string[]): Promise<BulkResult> {
+  await requirePermission("products.moderate");
+  const list = ids(raw);
+  if (!list.length) throw new UserError("Tick at least one product.");
+  const names = await productNames(list);
+  const result: BulkResult = { done: 0, skipped: [] };
+  const perVendor = new Map<string, number>();
+  for (const id of list) {
+    try {
+      await moderateProduct(id, "approve", null, { notifyVendor: false });
+      result.done++;
+      const v = await asService((sql) => one<{ vendor_id: string }>(sql, "select vendor_id from products where id = $1", [id]));
+      if (v) perVendor.set(v.vendor_id, (perVendor.get(v.vendor_id) ?? 0) + 1);
+    } catch (err) {
+      if (!(err instanceof UserError)) throw err;
+      result.skipped.push({ name: names.get(id) ?? "Unknown product", reason: err.message });
+    }
+  }
+  await asService(async (sql) => {
+    for (const [vendorId, n] of perVendor) {
+      await notify(sql, await vendorMembers(sql, vendorId), {
+        template: "product.approve",
+        title: n === 1 ? "1 product approved" : `${n} products approved`,
+        body: "You can publish them from your dashboard.",
+        link: "/vendor/products",
+      });
+    }
+  });
+  return result;
+}
+
+export function bulkMessage(r: BulkResult, verb: string): { ok: true; message: string } | { ok: false; error: string } {
+  const head = `${r.done} product${r.done === 1 ? "" : "s"} ${verb}.`;
+  if (!r.skipped.length) return { ok: true, message: head };
+  const why = r.skipped.slice(0, 15).map((s) => `${s.name}: ${s.reason}`).join(" | ");
+  return { ok: false, error: `${head} ${r.skipped.length} skipped: ${why}${r.skipped.length > 15 ? " | …" : ""}` };
 }
