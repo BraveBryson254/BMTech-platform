@@ -54,7 +54,7 @@ export function readAttributes(defs: AttributeDef[], data: FormData) {
     const raw = d.type === "multi_enum" ? data.getAll(field).map(String).filter(Boolean) : String(data.get(field) ?? "").trim();
     const empty = Array.isArray(raw) ? raw.length === 0 : raw === "";
     if (d.type === "boolean") {
-      out[d.key] = data.get(field) === "on";
+      out[d.key] = /^(on|yes|true|1)$/i.test(String(data.get(field) ?? "").trim());
       continue;
     }
     if (empty) {

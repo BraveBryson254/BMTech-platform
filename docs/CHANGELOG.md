@@ -2,6 +2,12 @@
 
 Newest first. Each entry lists what changed and how it was verified.
 
+## 2026-12-06 — Command-line product import
+
+- `npm run import:products -- --file Products.csv --email <vendor email> [--dry-run]` imports a product CSV into that user's vendor catalogue as drafts, using the same validation as `/vendor/products/import`. Needs `DATABASE_URL`. Re-running is safe: existing SKUs are reported and skipped.
+- Boolean category details in CSVs (`attr.fitting_required` and similar) now accept yes/true/1 as well as on.
+- Verified: 124-row catalogue imported into a fresh Postgres 16 database (124 created, 0 failed; re-run: 0 created, 124 reported as duplicate SKUs); 138/138 tests; tsc clean.
+
 ## 2026-12-06 — Google sign-in, chromatic geometry, product import
 
 - Google sign-in (OpenID Connect, authorization code + PKCE, state and nonce). Hidden until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Links a Google account to an existing user only by a Google-verified email; new accounts are verified customers with no password until one is set by reset. Migration 0017 (`user_identities`, server-only: no grants to request roles). Tests: `tests/integration/google.test.ts`.
